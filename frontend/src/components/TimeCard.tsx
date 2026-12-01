@@ -113,7 +113,7 @@ export default function TimeCard({ task }: { task: Task }) {
       {editing && <EditEntryModal entry={editing} onClose={() => setEditing(null)} onSaved={setData} />}
       {deleting && (
         <Confirm title="Borrar tramo" text={<p>¿Borrar este tramo de {fmtDuration(Math.abs(deleting.seconds))}? Queda registrado en el historial.</p>}
-          confirmLabel="Borrar" onConfirm={() => remove(deleting)} onCancel={() => setDeleting(null)} />
+          confirmLabel="Borrar" busyLabel="Borrando…" onConfirm={() => remove(deleting)} onCancel={() => setDeleting(null)} />
       )}
     </div>
   );

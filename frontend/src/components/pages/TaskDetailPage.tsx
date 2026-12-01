@@ -233,7 +233,7 @@ function TaskDetailContent() {
             {d.comments.map((c) => <CommentItem key={c.id} c={c} onSaved={load} />)}
             {d.can.comment && (
               <form onSubmit={sendComment}>
-                <textarea ref={commentRef} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Escribe un comentario (se avisa al supervisor)… Puedes pegar imágenes con Ctrl+V" style={{ minHeight: 70 }} {...commentPaste.handlers} />
+                <textarea ref={commentRef} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Escribe un comentario (se avisa al supervisor)… Puedes pegar imágenes con Ctrl+V" style={{ minHeight: 220 }} {...commentPaste.handlers} />
                 {commentPaste.busy && <div className="tiny muted">Subiendo imagen…</div>}
                 <div className="row between" style={{ marginTop: 6 }}>
                   <ImageUpload onUploaded={(u, n) => setComment((c) => (c ? c + '\n' : '') + `![${n}](${u})`)} />
@@ -277,7 +277,7 @@ function TaskDetailContent() {
       {linking && <TaskForm mode="linked" parent={t} onClose={() => setLinking(false)} onSaved={load} />}
       {deleting && (
         <Confirm title="Eliminar tarea" text={<p>¿Seguro que quieres eliminar <strong>{t.title}</strong>? Esto no se puede deshacer.</p>}
-          confirmLabel="Eliminar" onConfirm={remove} onCancel={() => setDeleting(false)} />
+          confirmLabel="Eliminar" busyLabel="Eliminando…" onConfirm={remove} onCancel={() => setDeleting(false)} />
       )}
     </>
   );

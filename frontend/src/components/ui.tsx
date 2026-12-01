@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useStore } from '@nanostores/react';
 import { $toasts } from '../stores/app';
 import { myTz } from '../stores/session';
@@ -39,15 +39,32 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   );
 }
 
-export function Confirm({ title, text, confirmLabel = 'Continuar', onConfirm, onCancel }: {
-  title: string; text: ReactNode; confirmLabel?: string; onConfirm: () => void; onCancel: () => void;
+/**
+ * Ventana de confirmación. Si onConfirm devuelve una promesa (ej: borrar),
+ * los botones quedan deshabilitados hasta que termine, así no se ejecuta dos veces.
+ */
+export function Confirm({ title, text, confirmLabel = 'Continuar', busyLabel = 'Procesando…', onConfirm, onCancel }: {
+  title: string; text: ReactNode; confirmLabel?: string; busyLabel?: string;
+  onConfirm: () => void | Promise<unknown>; onCancel: () => void;
 }) {
+  const [busy, setBusy] = useState(false);
+  async function confirm() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await onConfirm();
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <Modal title={title} onClose={onCancel}>
+    <Modal title={title} onClose={() => !busy && onCancel()}>
       <div style={{ marginBottom: '1rem' }}>{text}</div>
       <div className="row" style={{ justifyContent: 'flex-end' }}>
-        <button className="btn" onClick={onCancel}>Volver</button>
-        <button className="btn primary" onClick={onConfirm}>{confirmLabel}</button>
+        <button className="btn" disabled={busy} onClick={onCancel}>Volver</button>
+        <button className="btn primary" disabled={busy} onClick={confirm}>
+          {busy ? <><span className="spinner sm" /> {busyLabel}</> : confirmLabel}
+        </button>
       </div>
     </Modal>
   );

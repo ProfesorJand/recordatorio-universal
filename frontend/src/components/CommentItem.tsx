@@ -56,7 +56,7 @@ export default function CommentItem({ c, onSaved }: { c: Comment; onSaved: () =>
         </div>
         {editing ? (
           <div>
-            <textarea value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 70 }} autoFocus {...paste.handlers} />
+            <textarea value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 220 }} autoFocus {...paste.handlers} />
             {paste.busy && <div className="tiny muted">Subiendo imagen…</div>}
             <div className="row between" style={{ marginTop: 6 }}>
               <ImageUpload onUploaded={(u, n) => setText((x) => (x ? x + '\n' : '') + `![${n}](${u})`)} />
