@@ -225,3 +225,22 @@ th { color: var(--text-2); font-weight: 600; font-size: 0.8rem; }
 .seg button.active .count.alert { background: #fff; color: var(--danger); }
 .seg button.active .count.warn { background: #fff; color: #c2510f; }
 .spinner.sm { width: 14px; height: 14px; border-width: 2px; display: inline-block; vertical-align: -2px; border-color: rgba(255,255,255,0.45); border-top-color: #fff; }
+
+/* ---------- Tareas + línea de tiempo a la derecha */
+.tasks-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (min-width: 1000px) {
+  .tasks-layout.with-tl { grid-template-columns: minmax(0, 1fr) 290px; }
+  .tasks-layout.with-tl .timeline { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; }
+}
+@media (max-width: 999px) { .tasks-layout.with-tl .timeline { order: -1; max-height: 340px; overflow-y: auto; } }
+.timeline { padding: 0.75rem; }
+.tl-day { position: relative; padding-left: 12px; border-left: 2px solid var(--border); margin: 0 0 0.6rem 4px; }
+.tl-day.today { border-left-color: var(--primary); }
+.tl-day.late { border-left-color: var(--danger); }
+.tl-head { font-size: 0.78rem; font-weight: 700; margin: 0 0 4px; color: var(--text-2); text-transform: capitalize; }
+.tl-day.today .tl-head { color: var(--primary-dark); }
+.tl-day.late .tl-head { color: #b22a2b; }
+.tl-item { display: flex; gap: 8px; align-items: center; padding: 5px 6px; border-radius: 8px; text-decoration: none; color: var(--text); }
+.tl-item:hover { background: var(--surface-2); }
+.tl-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.tl-title { display: block; font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

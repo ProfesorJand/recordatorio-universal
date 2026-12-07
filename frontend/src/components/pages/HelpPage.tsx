@@ -22,6 +22,14 @@ const GUIDES: { title: string; body: string[]; tour?: string; href?: string; per
     ],
   },
   {
+    title: '⬆ La prioridad sube sola con la fecha límite',
+    body: [
+      'Si una tarea tiene fecha límite, su prioridad sube a medida que se acerca: con 14 días o menos queda al menos en Tier B, con 7 días en Tier A, con 4 días en Tier S y con 2 días (o vencida) pasa a Urgente.',
+      'Si la tarea ya tenía una prioridad más alta, la conserva. Ejemplo: una Tier S con 15 días sigue en S; con 2 días pasa a Urgente. El chip muestra ⬆ cuando subió.',
+      'En Tareas puedes filtrar "Solo con fecha límite" y ver la línea de tiempo de próximas entregas a la derecha.',
+    ],
+  },
+  {
     title: '🔗 Pedir una tarea a otra persona',
     tour: 'tarea',
     body: [

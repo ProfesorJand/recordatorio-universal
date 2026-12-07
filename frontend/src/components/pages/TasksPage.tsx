@@ -3,6 +3,7 @@ import { useStore } from '@nanostores/react';
 import AppShell from '../AppShell';
 import TaskCard from '../TaskCard';
 import TaskForm from '../TaskForm';
+import DueTimeline from '../DueTimeline';
 import { Empty, Loading } from '../ui';
 import { api } from '../../lib/api';
 import type { Project, Task } from '../../lib/types';
@@ -13,6 +14,7 @@ import { $timer } from '../../stores/timer';
 import { url } from '../../lib/config';
 
 type Scope = 'mine' | 'supervising' | 'all';
+type DueFilter = 'all' | 'with' | 'without';
 type View = 'todo' | 'blocked' | 'returned' | 'review' | 'done';
 
 function TasksContent() {
@@ -27,6 +29,11 @@ function TasksContent() {
   const [view, setView] = useState<View>(() => (localStorage.getItem('ru_view') as View) || 'todo');
   const [doneAll, setDoneAll] = useState<Task[] | null>(null);
   const [doneLimit, setDoneLimit] = useState(30);
+  const [dueFilter, setDueFilter] = useState<DueFilter>(() => (localStorage.getItem('ru_due') as DueFilter) || 'all');
+  const [showTimeline, setShowTimeline] = useState(() => localStorage.getItem('ru_tl') !== 'off');
+  useEffect(() => localStorage.setItem('ru_due', dueFilter), [dueFilter]);
+  useEffect(() => localStorage.setItem('ru_tl', showTimeline ? 'on' : 'off'), [showTimeline]);
+  const passDue = (t: Task) => dueFilter === 'all' || (dueFilter === 'with' ? !!t.due_at : !t.due_at);
 
   useEffect(() => {
     api<{ projects: Project[] }>('/projects').then((r) => setProjects(r.projects)).catch(toastError);
@@ -62,7 +69,7 @@ function TasksContent() {
 
   const groups = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = (tasks || []).filter((t) => !q || t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q));
+    const list = (tasks || []).filter((t) => (!q || t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q)) && passDue(t));
     return {
       // la tarea con el cronómetro corriendo va aparte, arriba de todo
       active: sortTasks(list.filter((t) => (t.status === 'pendiente' || t.status === 'en_progreso') && t.id !== currentId)),
@@ -71,10 +78,10 @@ function TasksContent() {
       review: list.filter((t) => t.status === 'en_revision'),
       done: list.filter((t) => t.status === 'completada').sort((a, b) => (b.completed_at || '').localeCompare(a.completed_at || '')),
     };
-  }, [tasks, search, currentId]);
+  }, [tasks, search, currentId, dueFilter]);
 
   const q = search.trim().toLowerCase();
-  const match = (t: Task) => !q || t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q);
+  const match = (t: Task) => (!q || t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q)) && passDue(t);
   const myDelivered = groups.review.filter((t) => !toReview.some((r) => r.id === t.id)); // entregadas, esperando revisión de otro
   const reviewCount = toReview.length + myDelivered.length;
   // Devueltas por el supervisor y todavía sin volver a entregar
@@ -106,8 +113,16 @@ function TasksContent() {
           {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
         <input type="text" placeholder="Buscar…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 260 }} />
+        <select value={dueFilter} onChange={(e) => setDueFilter(e.target.value as DueFilter)} style={{ maxWidth: 200 }} aria-label="Filtrar por fecha límite" data-tour="due-filter">
+          <option value="all">Con y sin fecha límite</option>
+          <option value="with">📅 Solo con fecha límite</option>
+          <option value="without">Solo sin fecha límite</option>
+        </select>
+        {!showTimeline && <button className="btn sm" onClick={() => setShowTimeline(true)}>📅 Línea de tiempo</button>}
       </div>
 
+      <div className={`tasks-layout ${showTimeline ? 'with-tl' : ''}`}>
+      <div>
       <div className="seg" role="tablist" data-tour="views">
         <button role="tab" className={view === 'todo' ? 'active' : ''} onClick={() => setView('todo')}>📋 Para hacer <span className="count">{todoCount}</span></button>
         <button role="tab" className={view === 'blocked' ? 'active' : ''} onClick={() => setView('blocked')}>
@@ -220,6 +235,10 @@ function TasksContent() {
           )}
         </div>
       )}
+
+      </div>
+      {showTimeline && <DueTimeline tasks={(tasks || []).filter((t) => passDue(t) && match(t))} onClose={() => setShowTimeline(false)} />}
+      </div>
 
       {creating && <TaskForm mode="create" projectId={projectId ? +projectId : undefined} onClose={() => setCreating(false)} />}
     </>
